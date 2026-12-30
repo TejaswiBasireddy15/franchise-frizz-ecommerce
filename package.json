@@ -1,0 +1,1 @@
+{"description":"Personal portfolio project: movie-themed merchandise e-commerce with catalog, cart, and checkout (TypeScript + Node.js, zero dependencies).","engines":{"node":">=22"},"name":"franchise-frizz-ecommerce","private":true,"scripts":{"start":"node src/server.ts","test":"node --test test/*.test.ts"},"type":"module","version":"1.0.0"}
