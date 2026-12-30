@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Franchise Frizz</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}.card{border:1px solid #ddd;border-radius:8px;padding:1rem}button{cursor:pointer}</style>
+</head>
+<body>
+<h1>Franchise Frizz</h1>
+<p>Movie-themed merchandise — personal portfolio project.</p>
+<input id="q" placeholder="Search products or franchises" />
+<div id="products" class="grid"></div>
+<h2>Cart</h2>
+<pre id="cart">Empty</pre>
+<button id="checkout">Checkout</button>
+<p id="msg"></p>
+<script>
+const money = c => "$" + (c/100).toFixed(2);
+async function load() {
+  const q = document.getElementById('q').value;
+  const products = await (await fetch('/api/products?q=' + encodeURIComponent(q))).json();
+  document.getElementById('products').innerHTML = products.map(p =>
+    `<div class="card"><h3>${p.name}</h3><p>${p.franchise} · ${p.category}</p><p>${money(p.priceCents)} · ${p.stock} in stock</p><button onclick="add('${p.id}')">Add to cart</button></div>`).join('');
+  const cart = await (await fetch('/api/cart')).json();
+  document.getElementById('cart').textContent = cart.items.length
+    ? cart.items.map(i => `${i.productId} x ${i.quantity}`).join('\n') + `\nTotal: ${money(cart.totals.totalCents)}`
+    : 'Empty';
+}
+async function add(id) {
+  await fetch('/api/cart', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({productId:id, quantity:1})});
+  load();
+}
+document.getElementById('q').addEventListener('input', load);
+document.getElementById('checkout').addEventListener('click', async () => {
+  const res = await fetch('/api/checkout', {method:'POST'});
+  const body = await res.json();
+  document.getElementById('msg').textContent = res.ok ? `Order ${body.id} confirmed — total ${money(body.totalCents)}` : body.error;
+  load();
+});
+load();
+</script>
+</body>
+</html>
